@@ -1,0 +1,18 @@
+[project]
+name = "pdf-ocr-scanner"
+version = "0.1.0"
+description = "PDF OCR scanner using Ollama vision models"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pymupdf>=1.24.0",
+    "ollama>=0.4.0",
+    "pillow>=12.2.0",
+    "numpy>=2.4.6",
+]
+
+[project.scripts]
+pdf-ocr-scanner = "main:main"
+
+[tool.uv]
+dev-dependencies = []
