@@ -79,6 +79,11 @@ Edit constants at the top of `main.py`:
 ## How It Works
 
 1. **PDF → Image** — Each page is rendered to a PNG at configurable DPI
-2. **Preprocessing** — Images are analyzed for colored backgrounds, converted to grayscale, adaptively thresholded, and binarized to produce clean black-on-white output
-3. **OCR** — Preprocessed images are sent to the configured Ollama vision model
-4. **Summary** — Extracted text is analyzed to produce a confidence score and executive summary
+2. **Raw OCR** — The raw image is sent to the Ollama vision model first
+3. **Fallback Preprocessing** — If raw OCR produces empty or very short text (<20 chars), the image is preprocessed and OCR is retried:
+   - Colored background detection (e.g., blue thermal receipts)
+   - Grayscale conversion with adaptive thresholding and binarization
+   - Produces clean black-on-white output for difficult documents
+4. **Summary** — The best result is used to generate a confidence score and executive summary
+
+This two-pass approach ensures normal documents are processed quickly without degradation, while difficult documents with colored backgrounds still get full text extraction.
