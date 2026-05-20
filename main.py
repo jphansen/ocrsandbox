@@ -68,11 +68,9 @@ def pdf_to_images(pdf_path: str, dpi: int = DPI) -> list:
         matrix = fitz.Matrix(zoom, zoom)
         pix = page.get_pixmap(matrix=matrix)
         raw_bytes = pix.tobytes("png")
-        processed_bytes = preprocess_image_for_ocr(raw_bytes)
         images.append({
             "page": page_num + 1,
-            "image_bytes": processed_bytes,
-            "raw_image_bytes": raw_bytes,
+            "image_bytes": raw_bytes,
         })
     doc.close()
     return images
@@ -173,6 +171,15 @@ def process_pdf(pdf_path: str) -> dict:
         print(f"  OCR on page {page_num}/{len(images)}...")
         try:
             result = ocr_image(img_data["image_bytes"])
+            if len(result["text"].strip()) < 20:
+                print(f"    Low text ({len(result['text'])} chars), trying with preprocessing...")
+                processed_bytes = preprocess_image_for_ocr(img_data["image_bytes"])
+                fallback = ocr_image(processed_bytes)
+                if len(fallback["text"].strip()) > len(result["text"].strip()):
+                    result = fallback
+                    print(f"    Preprocessed result: {len(result['text'])} chars")
+                else:
+                    print(f"    Preprocessing did not help, keeping raw result")
             pages.append({
                 "page_number": page_num,
                 "text": result["text"],
